@@ -38,6 +38,23 @@ run "emrat_dhe_siguria" {
     condition     = azurerm_linux_web_app.app.https_only == true
     error_message = "Web App duhet të jetë vetëm HTTPS."
   }
+
+  # Least privilege: aplikacioni vetëm thërret modelin, nuk e menaxhon
+  assert {
+    condition     = azurerm_role_assignment.app_openai.role_definition_name == "Cognitive Services OpenAI User"
+    error_message = "Web App duhet të ketë vetëm rolin 'Cognitive Services OpenAI User'."
+  }
+
+  # Asnjë sekret në app_settings: vetëm adresa dhe emri i deployment-it
+  assert {
+    condition     = length([for k in keys(azurerm_linux_web_app.app.app_settings) : k if can(regex("(?i)key|secret|password", k))]) == 0
+    error_message = "app_settings nuk duhet të përmbajë çelësa apo fjalëkalime."
+  }
+
+  assert {
+    condition     = azurerm_linux_web_app.app.site_config[0].health_check_path == "/health"
+    error_message = "Web App duhet të ketë health check te /health."
+  }
 }
 
 run "kapaciteti_i_larte_refuzohet" {

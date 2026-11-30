@@ -29,6 +29,11 @@ output "app_emri" {
   value = azurerm_linux_web_app.app.name
 }
 
+output "deploy_komanda" {
+  description = "Komanda e gatshme për të publikuar aplikacionin (ekzekutojeni nga rrënja e repo-s)"
+  value       = ".\\scripts\\deploy-app.ps1 -ResourceGroup ${azurerm_resource_group.rg.name} -AppName ${azurerm_linux_web_app.app.name}"
+}
+
 output "portali" {
   description = "Hape Foundry portal dhe zgjidh projektin tënd"
   value       = "https://ai.azure.com"

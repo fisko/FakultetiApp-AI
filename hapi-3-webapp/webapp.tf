@@ -33,8 +33,29 @@ resource "azurerm_linux_web_app" "app" {
     ftps_state    = "Disabled"
     http2_enabled = true
 
+    # App Service e thërret /health; nëse aplikacioni nuk përgjigjet, e shënon "jo të shëndetshëm"
+    health_check_path                 = "/health"
+    health_check_eviction_time_in_min = 2
+
     application_stack {
       dotnet_version = var.dotnet_version
+    }
+  }
+
+  # Log-et: i lexoni live me "az webapp log tail" (shih docs/05-demo.md). Ruhen 1 ditë, max 35 MB.
+  logs {
+    detailed_error_messages = true
+    failed_request_tracing  = false
+
+    application_logs {
+      file_system_level = "Information"
+    }
+
+    http_logs {
+      file_system {
+        retention_in_days = 1
+        retention_in_mb   = 35
+      }
     }
   }
 

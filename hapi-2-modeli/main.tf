@@ -22,7 +22,7 @@ locals {
       studenti = var.emri
       krijuar  = "terraform"
     },
-    # skadon = data për pastrim automatik (shih scripts/pastro-skaduar.ps1)
+    # skadon = data për pastrim automatik (skripti pastro-skaduar.ps1 te repo-ja FakultetiApp-Terraform)
     var.skadon == "" ? {} : { skadon = var.skadon },
   )
 }

@@ -2,7 +2,7 @@ name: Terraform
 
 # Kontrollon kodin në çdo pull request dhe push: format, validim, teste (pa Azure) dhe siguri (Checkov).
 # Plan-i kundër Azure ekzekutohet vetëm nëse keni vendosur secrets OIDC (AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID)
-# dhe variablën TF_EMRI. Apply nuk ka këtu: e bëni nga kompjuteri (shih docs/05).
+# dhe variablën TF_EMRI. Apply nuk ka këtu: e bëni nga kompjuteri (shih docs/05-demo.md).
 on:
   pull_request:
     paths: ["hapi-*/**"]
