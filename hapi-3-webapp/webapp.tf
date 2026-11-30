@@ -8,8 +8,8 @@ data "azurerm_client_config" "aktuale" {}
 
 resource "azurerm_service_plan" "plan" {
   name                = "plan-ai-${var.emri}"
-  resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
+  resource_group_name = data.azurerm_resource_group.rg.name
+  location            = var.location
   os_type             = "Linux"
   sku_name            = var.plan_sku
   tags                = local.tags
@@ -17,8 +17,8 @@ resource "azurerm_service_plan" "plan" {
 
 resource "azurerm_linux_web_app" "app" {
   name                = "app-ai-${var.emri}-${local.prapashtesa}"
-  resource_group_name = azurerm_resource_group.rg.name
-  location            = azurerm_resource_group.rg.location
+  resource_group_name = data.azurerm_resource_group.rg.name
+  location            = var.location
   service_plan_id     = azurerm_service_plan.plan.id
   https_only          = true
   tags                = local.tags

@@ -20,8 +20,8 @@ run "emrat_dhe_siguria" {
   command = plan
 
   assert {
-    condition     = azurerm_resource_group.rg.name == "rg-ai-test"
-    error_message = "Grupi duhet të quhet rg-ai-<emri>."
+    condition     = data.azurerm_resource_group.rg.name == "rg-test"
+    error_message = "Grupi duhet të jetë rg-<emri> (grupi ekzistues i studentit)."
   }
 
   assert {

@@ -39,9 +39,9 @@ Në fund të mësimit do të dini:
 ## Struktura e repo-s
 
 ```text
-hapi-1-foundry/        Resource Group + Foundry + Project                          (4 burime)
-hapi-2-modeli/         + model GPT (deployment)                                     (5 burime)
-hapi-3-webapp/         + App Service Plan, Web App me Managed Identity, 3 role     (10 burime)
+hapi-1-foundry/        Foundry + Project (në grupin ekzistues rg-<emri>)            (3 burime)
+hapi-2-modeli/         + model GPT (deployment)                                     (4 burime)
+hapi-3-webapp/         + App Service Plan, Web App me Managed Identity, 3 role     (9 burime)
   tests/               teste Terraform me mock (pa Azure)
 app/                   Asistenti, .NET 10 minimal API
 scripts/
@@ -52,6 +52,9 @@ docs/                  dokumentimi
 ```
 
 Çdo hap është i plotë më vete. Mund të ndërtoni gradualisht 1 → 2 → 3, ose të shkoni drejt te hapi 3.
+
+**Ku punojmë?** Në subscription-in e fakultetit, në grupin tuaj ekzistues `rg-<emri>` (East US). Terraform e lexon grupin,
+nuk e krijon; burimet AI shkojnë në `swedencentral`. `terraform destroy` fshin vetëm burimet AI, jo grupin.
 
 ## Fillim i shpejtë
 
@@ -75,7 +78,7 @@ Hapni `terraform output -raw app_url`. Në fund: `terraform destroy`. Detajet te
 - [ ] Aplikacioni në Azure përgjigjet shqip dhe shfaq tokenat.
 - [ ] E keni ekzekutuar aplikacionin edhe lokalisht.
 - [ ] Mund të shpjegoni pse nuk ka asnjë çelës API në gjithë projektin.
-- [ ] Keni bërë `terraform destroy` dhe `list-deleted` është bosh.
+- [ ] Keni bërë `terraform destroy`, `list-deleted` është bosh dhe grupi `rg-<emri>` ka mbetur.
 
 > Nëse `apply` dështon me `715-123420 ... unusual activity`, mos e përsëritni: njoftoni profesorin.
 > Shih [07, problemet](docs/07-kostot-siguria-fjalori.md#73-probleme-të-zakonshme).

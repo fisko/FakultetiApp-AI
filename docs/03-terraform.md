@@ -9,9 +9,13 @@ Tre folderë. Secili është **i plotë më vete** dhe shton diçka mbi të mëp
 
 | Hapi | Folderi | Çfarë shton | Burime |
 |---|---|---|---|
-| 1 | `hapi-1-foundry` | Resource Group, Foundry resource, Project | 4 |
-| 2 | `hapi-2-modeli` | + model deployment | 5 |
-| 3 | `hapi-3-webapp` | + App Service Plan, Web App, 3 role, teste | 10 |
+| 1 | `hapi-1-foundry` | Foundry resource, Project (në grupin ekzistues `rg-<emri>`) | 3 |
+| 2 | `hapi-2-modeli` | + model deployment | 4 |
+| 3 | `hapi-3-webapp` | + App Service Plan, Web App, 3 role, teste | 9 |
+
+> Grupi `rg-<emri>` **ekziston** (e krijoi profesori, dhe ju keni leje vetëm aty). Terraform e **lexon** me `data`, nuk e
+> krijon. Prandaj `terraform destroy` fshin vetëm burimet AI; grupi dhe burimet e mësimeve të kaluara mbeten.
+> Grupi është në East US, ndërsa burimet AI shkojnë në `swedencentral`: kjo lejohet.
 
 Skedarët në çdo folder ndjekin të njëjtën ndarje si në mësimin e kaluar:
 
@@ -36,7 +40,7 @@ Terraform e lexon kodin dhe ndërton vetë një graf: çfarë duhet krijuar para
 ```mermaid
 flowchart LR
     RND[random_string<br/>prapashtesa] --> AI
-    RG[azurerm_resource_group<br/>rg-ai-emri] --> AI[azurerm_cognitive_account<br/>Foundry]
+    RG[data.azurerm_resource_group<br/>rg-emri, ekzistues] --> AI[azurerm_cognitive_account<br/>Foundry]
     AI --> PRJ[azurerm_cognitive_account_project<br/>Project]
     AI --> DEP[azurerm_cognitive_deployment<br/>asistenti]
     RG --> PLAN[azurerm_service_plan<br/>F1]
@@ -58,6 +62,10 @@ Provojeni vetë: `terraform graph | Out-File graf.dot`, pastaj hapeni te https:/
 ## 3.3 Hapi 1: Foundry resource dhe Project
 
 ```hcl
+data "azurerm_resource_group" "rg" {       # "data" = LEXO diçka që ekziston, mos e krijo
+  name = "rg-${var.emri}"
+}
+
 resource "random_string" "suffix" {
   length  = 5
   upper   = false
@@ -86,6 +94,7 @@ Rresht pas rreshti:
 
 | Argumenti | Çfarë bën | Çfarë ndodh pa të |
 |---|---|---|
+| `data "azurerm_resource_group"` | lexon grupin tuaj ekzistues; `destroy` nuk e prek | me `resource` Terraform do të provonte ta krijonte: `AuthorizationFailed` (s'keni leje në nivel subscription) |
 | `kind = "AIServices"` | krijon Foundry (shërbimi i ri, me modele dhe projekte) | `kind = "OpenAI"` krijon shërbimin e vjetër Azure OpenAI, pa projekte |
 | `sku_name = "S0"` | niveli standard, pagesë sipas përdorimit | nuk ka nivel falas për AIServices |
 | `custom_subdomain_name` | adresa `https://<emri>.cognitiveservices.azure.com` | Entra ID dhe projektet **nuk funksionojnë** pa të |
@@ -204,7 +213,7 @@ Kontrollojnë rregullat që nuk duhet t'i shkelim kurrë:
 
 | Testi | Çfarë kontrollon |
 |---|---|
-| `emrat_dhe_siguria` | emri i grupit; çelësat të çaktivizuar; `kind = AIServices`; vetëm HTTPS; roli minimal; asnjë `key/secret/password` te `app_settings`; health check |
+| `emrat_dhe_siguria` | grupi `rg-<emri>`; çelësat të çaktivizuar; `kind = AIServices`; vetëm HTTPS; roli minimal; asnjë `key/secret/password` te `app_settings`; health check |
 | `kapaciteti_i_larte_refuzohet` | `modeli_kapaciteti = 500` refuzohet nga validimi |
 | `emri_i_keq_refuzohet` | `emri = "Emri Keq"` refuzohet |
 
@@ -240,7 +249,7 @@ Dallimet thelbësore:
 | **Renditja** | e shkruani ju; gabim në renditje = dështim | e llogarit Terraform nga referencat |
 | **Ekzekutimi i dytë** | krijon burime **të reja** (prapashtesë e re) ose dështon | "No changes" |
 | **Ndryshimi** | shkruani komandë të re (`update`) | ndryshoni një rresht dhe bëni `apply` |
-| **Fshirja** | `az group delete` (gjithçka, ose me dorë një nga një) | `terraform destroy` (saktësisht atë që krijoi) |
+| **Fshirja** | me dorë, një nga një, dhe `purge` për Foundry (`az group delete` do të fshinte edhe mësimet e tjera!) | `terraform destroy` (saktësisht atë që krijoi) |
 | **Parashikimi** | nuk ka; ndryshimi ndodh menjëherë | `plan` tregon çfarë do të ndodhë |
 | **Gabimi në mes** | skripti ndalon; gjysma e burimeve mbetet; duhet pastruar me dorë | `apply` i dytë vazhdon nga ku mbeti |
 | **Testet** | të vështira | `terraform test` me mock |

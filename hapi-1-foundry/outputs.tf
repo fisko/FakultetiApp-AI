@@ -1,7 +1,7 @@
 # outputs.tf — vlerat që Terraform i shfaq pas "apply".
 
 output "resource_group" {
-  value = azurerm_resource_group.rg.name
+  value = data.azurerm_resource_group.rg.name
 }
 
 output "foundry_emri" {

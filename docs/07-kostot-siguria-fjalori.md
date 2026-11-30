@@ -60,7 +60,8 @@ mbrojtje e fortë. Mos i jepni kurrë modelit akses te të dhëna ose veprime q�
 | `could not find role "Azure AI User"` | roli u riemërua | përdorni `Foundry User` |
 | `CustomSubDomainNameNotUnique` | emri është i zënë në botë | ndryshoni `emri` |
 | `FlagMustBeSetForRestore` / emër i zënë pas fshirjes | Foundry në "soft delete" | `az cognitiveservices account purge -n <emri> -g <grupi> -l <rajoni>` |
-| `AuthorizationFailed` te `role_assignment` | s'keni leje të krijoni role | duhet Owner ose User Access Administrator |
+| `AuthorizationFailed` te `role_assignment` | s'keni leje të krijoni role | duhet User Access Administrator në `rg-<emri>`; njoftoni profesorin |
+| `AuthorizationFailed` te `resourceGroups/write` ose `ResourceGroupNotFound` | kodi provon të krijojë grup, ose grupi juaj mungon | përdorni `rg-<emri>` ekzistues; njoftoni profesorin |
 | `Error: Unsupported argument` | version i vjetër i provider-it | `terraform init -upgrade` |
 | `subscription ... could not be found` | `az` në tenant tjetër | `az account set --subscription <ID>` |
 

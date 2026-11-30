@@ -1,7 +1,7 @@
 # outputs.tf — vlerat që Terraform i shfaq pas "apply".
 
 output "resource_group" {
-  value = azurerm_resource_group.rg.name
+  value = data.azurerm_resource_group.rg.name
 }
 
 output "foundry_emri" {
@@ -31,7 +31,7 @@ output "app_emri" {
 
 output "deploy_komanda" {
   description = "Komanda e gatshme për të publikuar aplikacionin (ekzekutojeni nga rrënja e repo-s)"
-  value       = ".\\scripts\\deploy-app.ps1 -ResourceGroup ${azurerm_resource_group.rg.name} -AppName ${azurerm_linux_web_app.app.name}"
+  value       = ".\\scripts\\deploy-app.ps1 -ResourceGroup ${data.azurerm_resource_group.rg.name} -AppName ${azurerm_linux_web_app.app.name}"
 }
 
 output "portali" {

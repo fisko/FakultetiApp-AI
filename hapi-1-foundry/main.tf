@@ -1,7 +1,7 @@
-# main.tf — hapi 1: Resource Group + Foundry (resource) + Foundry Project.
+# main.tf — Resource Group (ekzistues) + Foundry (resource) + Foundry Project.
 #
 # Struktura e Foundry në Azure:
-#   Resource Group
+#   Resource Group rg-<emri> (ekziston; e krijoi profesori)
 #    └── Foundry resource   (azurerm_cognitive_account, kind = "AIServices")  = "shtëpia" e AI-së
 #         └── Project       (azurerm_cognitive_account_project)               = hapësira e punës e një ekipi/aplikacioni
 
@@ -27,17 +27,18 @@ locals {
   )
 }
 
-resource "azurerm_resource_group" "rg" {
-  name     = "rg-ai-${var.emri}"
-  location = var.location
-  tags     = local.tags
+# Grupi EKZISTON (profesori e ka krijuar dhe ju ka dhënë leje vetëm aty), prandaj e LEXOJMË me "data", nuk e krijojmë.
+# Rrjedhimisht "terraform destroy" fshin vetëm burimet AI, jo grupin dhe as burimet e mësimeve të tjera.
+# Grupi është në East US; burimet AI shkojnë në var.location (swedencentral), sepse aty ka modele. Kjo lejohet.
+data "azurerm_resource_group" "rg" {
+  name = "rg-${var.emri}"
 }
 
 # Foundry resource: shërbimi kryesor. kind="AIServices" = Foundry (modele, agjentë, Speech, Vision...)
 resource "azurerm_cognitive_account" "foundry" {
   name                = "ai-${var.emri}-${local.prapashtesa}"
-  location            = azurerm_resource_group.rg.location
-  resource_group_name = azurerm_resource_group.rg.name
+  location            = var.location
+  resource_group_name = data.azurerm_resource_group.rg.name
   kind                = "AIServices"
   sku_name            = "S0" # i vetmi nivel; paguan vetëm sipas përdorimit (pay-as-you-go)
 
@@ -62,7 +63,7 @@ resource "azurerm_cognitive_account" "foundry" {
 resource "azurerm_cognitive_account_project" "projekti" {
   name                 = "projekti-${var.emri}"
   cognitive_account_id = azurerm_cognitive_account.foundry.id
-  location             = azurerm_resource_group.rg.location
+  location             = var.location
   display_name         = "Projekti i ${var.emri}"
   description          = "Projekt mësimor i Fakultetit të Informatikës"
 

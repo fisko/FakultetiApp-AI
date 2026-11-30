@@ -1,9 +1,9 @@
 ﻿# krahasim-cli.ps1 — E NJËJTA infrastrukturë si hapi-3-webapp, por me komanda Azure CLI.
 # Qëllimi: ta krahasoni me Terraform (shih docs/03-terraform.md, seksioni "CLI kundrejt Terraform").
 #
-# Përdorimi:   .\scripts\krahasim-cli.ps1 -Emri ardiancli
-# Pastrimi:    az group delete -n rg-ai-ardiancli --yes
-#              az cognitiveservices account purge -n <ai-emri> -g rg-ai-ardiancli -l swedencentral
+# Përdorimi:   .\scripts\krahasim-cli.ps1 -Emri ardian      (përdor grupin ekzistues rg-ardian)
+# Pastrimi:    në fund skripti shfaq komandat që fshijnë VETËM burimet që krijoi.
+#              MOS bëni "az group delete": grupi rg-<emri> ka edhe burimet e mësimeve të tjera.
 #
 # Vini re: këtu NUK ka "state". Nëse e ekzekutoni dy herë, skripti krijon një prapashtesë të re
 # dhe burime të reja. Nuk di të fshijë apo të ndryshojë; këtë Terraform e bën vetë.
@@ -19,14 +19,15 @@ function Kontrollo($hapi) { if ($LASTEXITCODE -ne 0) { throw "Dështoi: $hapi" }
 
 # Prapashtesë e rastësishme (në Terraform: random_string)
 $sfx = -join ((97..122) + (48..57) | Get-Random -Count 5 | ForEach-Object { [char]$_ })
-$rg = "rg-ai-$Emri"
-$ai = "ai-$Emri-$sfx"
-$plan = "plan-ai-$Emri"
-$app = "app-ai-$Emri-$sfx"
+$rg = "rg-$Emri"
+# "aicli" që emrat të mos përplasen me ato të Terraform (ai-, plan-ai-, app-ai-) në të njëjtin grup
+$ai = "aicli-$Emri-$sfx"
+$plan = "plan-aicli-$Emri"
+$app = "app-aicli-$Emri-$sfx"
 
-Write-Host "1/8 Resource Group $rg" -ForegroundColor Cyan
-az group create -n $rg -l $Location --tags projekti=FakultetiApp-AI studenti=$Emri krijuar=cli -o none
-Kontrollo "group create"
+Write-Host "1/8 Resource Group $rg (ekziston; vetëm e kontrollojmë)" -ForegroundColor Cyan
+az group show -n $rg -o none
+Kontrollo "group show (a ekziston $rg dhe a keni leje aty?)"
 
 Write-Host "2/8 Foundry resource $ai" -ForegroundColor Cyan
 az cognitiveservices account create -n $ai -g $rg -l $Location --kind AIServices --sku S0 `
@@ -79,4 +80,8 @@ az role assignment create --assignee-object-id $une --assignee-principal-type Us
 Write-Host ""
 Write-Host "Gati. Foundry: $ai   Web App: https://$app.azurewebsites.net" -ForegroundColor Green
 Write-Host "Publikimi:  .\scripts\deploy-app.ps1 -ResourceGroup $rg -AppName $app"
-Write-Host "Pastrimi:   az group delete -n $rg --yes; az cognitiveservices account purge -n $ai -g $rg -l $Location"
+Write-Host "Pastrimi (vetëm këto burime, JO grupi):"
+Write-Host "  az webapp delete -n $app -g $rg"
+Write-Host "  az appservice plan delete -n $plan -g $rg --yes"
+Write-Host "  az cognitiveservices account delete -n $ai -g $rg"
+Write-Host "  az cognitiveservices account purge -n $ai -g $rg -l $Location"

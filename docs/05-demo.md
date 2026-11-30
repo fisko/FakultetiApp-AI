@@ -13,14 +13,17 @@
 | Terraform ≥ 1.6 | `terraform version` | |
 | .NET 10 SDK | `dotnet --version` | vetëm për hapin 5 dhe ekzekutimin lokal |
 | PowerShell | | Windows PowerShell 5.1 ose PowerShell 7 |
-| Leje | Owner (ose Contributor + User Access Administrator) në grupin tuaj | Terraform krijon role |
+| Leje | Contributor + User Access Administrator në `rg-<emri>` (i keni nga profesori) | Terraform krijon role |
 
 ```powershell
 az login --tenant e7dd866d-a284-43a6-90aa-9aad6684a2f0
 az account set --subscription 9f0f210c-952d-4f87-a34a-0f7c1f6a3dcb
 az account show --query "{tenant:tenantId, sub:id, une:user.name}" -o table   # KONTROLLONI!
-az provider register -n Microsoft.CognitiveServices --wait
+az group show -n rg-<emri> --query "{grupi:name, rajoni:location}" -o table   # grupi juaj ekziston?
 ```
+
+> Punojmë në **subscription-in e fakultetit**, në grupin tuaj ekzistues `rg-<emri>`. Nuk krijoni grup të ri.
+> Provider-i `Microsoft.CognitiveServices` është regjistruar tashmë nga profesori.
 
 > `az` ndonjëherë kalon në një tenant tjetër (p.sh. ai i universitetit). Nëse gabimet flasin për "subscription not found",
 > përsëritni `az account set`.
@@ -31,7 +34,7 @@ az provider register -n Microsoft.CognitiveServices --wait
 cd hapi-1-foundry
 Copy-Item terraform.tfvars.example terraform.tfvars   # ndryshoni subscription_id dhe emri
 terraform init
-terraform plan        # LEXOJENI: 4 to add
+terraform plan        # LEXOJENI: 3 to add (grupi lexohet, nuk krijohet)
 terraform apply
 ```
 
@@ -57,7 +60,7 @@ az cognitiveservices usage list -l swedencentral `
 cd ..\hapi-2-modeli
 Copy-Item terraform.tfvars.example terraform.tfvars
 terraform init
-terraform apply       # 5 to add
+terraform apply       # 4 to add
 ```
 
 **Shihni në portal:** https://ai.azure.com → projekti → **Models + endpoints** → `asistenti` → **Open in playground**.
@@ -70,7 +73,7 @@ cd ..\hapi-3-webapp
 Copy-Item terraform.tfvars.example terraform.tfvars
 terraform init
 terraform test        # 3 passed, pa Azure
-terraform plan        # 10 to add
+terraform plan        # 9 to add
 terraform apply
 ```
 
@@ -100,7 +103,7 @@ Terraform ju jep komandën të gatshme:
 ```powershell
 terraform output -raw deploy_komanda
 cd ..
-.\scripts\deploy-app.ps1 -ResourceGroup rg-ai-<emri> -AppName app-ai-<emri>-<prapashtesa>   # ngjitni komandën
+.\scripts\deploy-app.ps1 -ResourceGroup rg-<emri> -AppName app-ai-<emri>-<prapashtesa>   # ngjitni komandën
 ```
 
 `deploy-app.ps1` bën `dotnet publish`, krijon ZIP-in (me rrugë `/` që i kupton Linux) dhe e dërgon me `az webapp deploy`.
@@ -120,7 +123,7 @@ Hapni `app_url` në shfletues dhe bëni një pyetje. Poshtë përgjigjes shihni 
 Në një terminal të dytë:
 
 ```powershell
-az webapp log tail -g rg-ai-<emri> -n app-ai-<emri>-<prapashtesa>
+az webapp log tail -g rg-<emri> -n app-ai-<emri>-<prapashtesa>
 ```
 
 Bëni pyetje në faqe dhe shihni rreshta si `Pyetje e përgjigjur: 123 tokena në 3408 ms`. Kur ka gabim, këtu shihni

@@ -29,8 +29,9 @@ ndajini në grupe me 1-2 minuta diferencë.
 
 | Çfarë | Rezultati |
 |---|---|
-| `terraform apply` hapi-3 (`rg-ai-fisnik`, swedencentral) | 10 burime; re-plan *No changes* (versioni para ndryshimeve të fundit) |
+| `terraform apply` hapi-3 (`rg-ai-fisnik`, swedencentral) | 10 burime (versioni i vjetër, që krijonte grupin); re-plan *No changes* |
 | `terraform destroy` | 10 burime; Foundry u spastrua automatikisht (`list-deleted` bosh) |
+| `terraform plan` hapi-3 me grupin ekzistues `rg-fisnik` | lexon grupin (`data`), **9 to add** në swedencentral (pa apply) |
 | `Program.cs` i ri (gabimet, tokenat, koha) | live me Managed Identity: përgjigje shqip, 72+51=123 tokena, 3408 ms |
 | `health_check_path`, `logs{}` te `webapp.tf` | apply i veçantë në Azure; re-plan *No changes*; `/health` aktiv |
 | `scripts/krahasim-cli.ps1` | të gjithë hapat u ekzekutuan; hapi i identitetit u rregullua dhe u provua veçmas |
@@ -44,6 +45,7 @@ ndajini në grupe me 1-2 minuta diferencë.
 - `apply` i plotë i hapi-3 **me** ndryshimet e fundit (u bllokua nga 715; pjesa e Web App u provua veçmas).
 - `krahasim-cli.ps1` nga fillimi në fund pas rregullimit.
 - Një student i vërtetë nga e para (lejet, kuota, 715).
+- App Service Plan F1 në swedencentral brenda grupit ekzistues (East US) të një studenti.
 
 ## Kostot dhe rreziqet
 
@@ -59,13 +61,17 @@ ndajini në grupe me 1-2 minuta diferencë.
   `az cognitiveservices model list -l swedencentral --query "[?model.name=='gpt-5.4-nano']" -o table`.
 - Rolet riemërohen (`Azure AI User` → `Foundry User`).
 - `az` kalon nganjëherë në tenant tjetër: `az account set -s <subscription>`.
-- `az group delete` **nuk** bën purge të Foundry; vetëm `terraform destroy` e bën. Pas skriptit CLI duhet `purge`.
+- `az group delete` **nuk** bën purge të Foundry, dhe këtu do të fshinte edhe mësimet e tjera: mos e përdorni.
+  Skripti CLI shfaq në fund komandat e sakta të fshirjes (përfshirë `purge`).
 
 ## Lejet e studentëve
 
-Studenti duhet të krijojë role assignments, prandaj i duhet Owner (ose User Access Administrator) në `rg-ai-<emri>`.
-Por Terraform e **krijon** grupin, kështu që lejet duhet të jenë në nivel subscription ose grupi duhet krijuar paraprakisht
-dhe importuar. Kontrolloni para orës me një llogari studenti.
+Studentët kanë vetëm **Contributor + User Access Administrator + Key Vault Administrator** në `rg-<emri>` (subscription-i
+ynë). Prandaj Terraform **nuk** krijon grup: e lexon `rg-<emri>` me `data "azurerm_resource_group"`. User Access
+Administrator mjafton për 3 role assignments. Burimet AI vendosen në `swedencentral` brenda grupit në East US.
+
+- `rg-ardian` mungonte (ishte fshirë); u rikrijua në eastus me të tre rolet. Burimet e tij të mësimit 2 nuk ekzistojnë më.
+- Kontroll i shpejtë: `az role assignment list -g rg-<emri> -o table`.
 
 ## Mesazh për studentët (shembull)
 

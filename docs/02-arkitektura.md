@@ -7,8 +7,8 @@
 
 ## 2.1 Si lexohet vizatimi
 
-Kutia e madhe me vijë të ndërprerë është **Resource Group** `rg-ai-<emri>`: "folderi" që i mban të gjitha burimet.
-Kur e fshini grupin, fshihet gjithçka brenda. Brenda ka tri pjesë: Web App, Foundry dhe Entra ID (identiteti).
+Kutia e madhe me vijë të ndërprerë është **Resource Group** `rg-<emri>`: "folderi" juaj, i njëjti si në mësimet e kaluara.
+Grupi ekziston; Terraform vetëm shton burimet AI brenda tij dhe `terraform destroy` fshin vetëm ato. Brenda ka tri pjesë: Web App, Foundry dhe Entra ID (identiteti).
 
 ### Web App (e majta)
 

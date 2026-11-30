@@ -51,13 +51,15 @@ Simbolet: 🟢 e lehtë · 🟡 mesatare · 🔴 sfiduese
 ## Niveli 6: CLI kundrejt Terraform
 
 24. 🟡 Lexoni `scripts/krahasim-cli.ps1` dhe gjeni ekuivalentin Terraform për çdo hap (tabela te 03-terraform, 3.8).
-25. 🔴 Ekzekutojeni skriptin me `-Emri <emri>cli`, pastaj **përsëri**. Çfarë ndodh herën e dytë? Krahasojeni me `terraform apply`
-    të dytë. Fshijeni me `az group delete` **dhe** `az cognitiveservices account purge`. Pse duhet purge këtu, por jo me Terraform?
+25. 🔴 Ekzekutojeni skriptin me `-Emri <emri>` (përdor grupin tuaj; emrat kanë `aicli-`, që të mos përplasen me Terraform),
+    pastaj **përsëri**. Çfarë ndodh herën e dytë? Krahasojeni me `terraform apply` të dytë. Fshijini burimet me komandat që
+    shfaq skripti në fund (**jo** `az group delete`!), përfshirë `purge`. Pse duhet purge këtu, por jo me Terraform?
 26. 🟡 Sa komanda duhen në CLI për ta ndryshuar kapacitetin nga 10 në 20? Sa rreshta në Terraform?
 
 ## Niveli 7: pastrimi
 
-27. 🟢 `terraform destroy`; vërtetoni se grupi u fshi dhe `list-deleted` është bosh. Pastaj `apply` përsëri: sa zgjati?
+27. 🟢 `terraform destroy`; vërtetoni se burimet AI u fshinë, grupi `rg-<emri>` **mbeti** dhe `list-deleted` është bosh.
+    Pastaj `apply` përsëri: sa zgjati?
 
 ## Sfida (opsionale)
 
@@ -94,8 +96,8 @@ pse aplikacionet reale e shkurtojnë historikun.
 
 <details><summary>Ushtrimi 25</summary>
 
-Herën e dytë skripti krijon burime **të reja** me prapashtesë tjetër (ose dështon në emra të zënë). `az group delete`
-fshin Foundry vetëm "soft", ndërsa provider-i azurerm bën purge automatikisht.
+Herën e dytë skripti krijon burime **të reja** me prapashtesë tjetër (plani `plan-aicli-<emri>` rikthehet si "ekziston").
+Fshirja me `az cognitiveservices account delete` e fshin Foundry vetëm "soft", ndërsa provider-i azurerm bën purge automatikisht.
 </details>
 
 ## Pyetje teorike

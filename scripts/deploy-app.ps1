@@ -1,5 +1,5 @@
 ﻿# deploy-app.ps1 — publikon aplikacionin .NET te Web App.
-# Përdorimi:  .\scripts\deploy-app.ps1 -ResourceGroup rg-ai-emri -AppName app-ai-emri-xxxxx
+# Përdorimi:  .\scripts\deploy-app.ps1 -ResourceGroup rg-emri -AppName app-ai-emri-xxxxx
 # (emrat i merrni nga "terraform output")
 #
 # Pse nuk përdorim Compress-Archive? Në Windows PowerShell 5.1 ai i shkruan rrugët me "\" dhe Linux e prishë deploy-n.
