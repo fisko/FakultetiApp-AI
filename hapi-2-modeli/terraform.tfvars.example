@@ -1,0 +1,5 @@
+# Kopjoje si terraform.tfvars dhe plotësoji vlerat.
+subscription_id = "00000000-0000-0000-0000-000000000000"
+emri            = "emriyt"
+# location = "swedencentral"
+# skadon   = "2026-12-31"

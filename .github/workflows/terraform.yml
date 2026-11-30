@@ -1,0 +1,82 @@
+name: Terraform
+
+# Kontrollon kodin në çdo pull request dhe push: format, validim, teste (pa Azure) dhe siguri (Checkov).
+# Plan-i kundër Azure ekzekutohet vetëm nëse keni vendosur secrets OIDC (AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID)
+# dhe variablën TF_EMRI. Apply nuk ka këtu: e bëni nga kompjuteri (shih docs/05).
+on:
+  pull_request:
+    paths: ["hapi-*/**"]
+  push:
+    branches: [main]
+    paths: ["hapi-*/**"]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  TF_DIR: hapi-3-webapp
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  kontroll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.4
+          terraform_wrapper: false
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Validim i çdo hapi-je
+        run: |
+          for d in hapi-1-foundry hapi-2-modeli hapi-3-webapp; do
+            echo "== $d"
+            terraform -chdir=$d init -backend=false -input=false
+            terraform -chdir=$d validate
+          done
+
+      - name: Teste (mock, pa Azure)
+        run: |
+          terraform -chdir=$TF_DIR init -backend=false -input=false
+          terraform -chdir=$TF_DIR test
+
+      # soft_fail = tregon gjetjet por nuk e ndalon punën
+      - name: Checkov (siguria e kodit)
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: hapi-3-webapp
+          framework: terraform
+          soft_fail: true
+          quiet: true
+
+      # Opsionale: vetëm kur ka secrets
+      - name: A ka OIDC?
+        id: oidc
+        env:
+          ID: ${{ secrets.AZURE_CLIENT_ID }}
+        run: echo "ka=$([ -n "$ID" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Hyrje në Azure (OIDC)
+        if: steps.oidc.outputs.ka == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Plan kundër Azure
+        if: steps.oidc.outputs.ka == 'true'
+        env:
+          ARM_USE_OIDC: "true"
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          TF_VAR_subscription_id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          TF_VAR_emri: ${{ vars.TF_EMRI }}
+        run: terraform -chdir=$TF_DIR plan -input=false -no-color
