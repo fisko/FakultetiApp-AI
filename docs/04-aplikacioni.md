@@ -85,7 +85,7 @@ Authorization: Bearer eyJ0eXAi...
     { "role": "system", "content": "Ti je Asistenti i Fakultetit..." },
     { "role": "user",   "content": "Çfarë është një Resource Group?" }
   ],
-  "max_completion_tokens": 1500,
+  "max_completion_tokens": 800,
   "reasoning_effort": "minimal"
 }
 ```
@@ -96,7 +96,7 @@ Authorization: Bearer eyJ0eXAi...
 | `api-version` | versioni i API-së; fikson formatin e kërkesës/përgjigjes |
 | `system` | "rregullat" e asistentit: gjuha, toni, kufijtë. Përdoruesi nuk e sheh. |
 | `user` | pyetja e studentit |
-| `max_completion_tokens` | tavani i përgjigjes. Modelet GPT-5 numërojnë këtu edhe tokenat e "mendimit" (*reasoning*), prandaj vlera nuk duhet të jetë shumë e vogël. |
+| `max_completion_tokens` | tavani i përgjigjes. Modelet GPT-5 numërojnë këtu edhe tokenat e "mendimit" (*reasoning*), prandaj vlera nuk duhet të jetë shumë e vogël. Azure e zbret këtë vlerë nga kuota TPM **para** përgjigjes: me 2K TPM, 800 lejon rreth 2 pyetje në minutë. |
 | `reasoning_effort` | `minimal` / `low` / `medium` / `high`: sa mendon modeli. Më shumë = më i saktë, por më i ngadaltë dhe më i shtrenjtë. |
 
 > Modelet GPT-5 **nuk pranojnë** `temperature` dhe `max_tokens` (të vjetrat). Nëse i dërgoni, merrni `400 unsupported_parameter`.
@@ -142,7 +142,7 @@ Aplikacioni i përkthen gabimet teknike në mesazhe që studenti i kupton. Tekst
 | 400 `content_filter` | Content Safety bllokoi pyetjen | "u bllokua nga filtri" | riformuloni |
 | 401 / 403 | roli mungon ose nuk është përhapur ende | "nuk ka leje te modeli" | prisni 1-2 min; kontrolloni `azurerm_role_assignment.app_openai` |
 | 404 | `MODEL_DEPLOYMENT` i gabuar | "Deployment-i ... nuk u gjet" | krahasoni me `terraform output modeli_deployment` |
-| 429 | u tejkalua kuota TPM | "Kuota u tejkalua" | prisni; ose rrisni `modeli_kapaciteti` |
+| 429 | u tejkalua kuota TPM | "Kuota u tejkalua" | prisni një minutë (kapaciteti është qëllimisht i vogël, maks. 5) |
 | 500 token | MI joaktive / pa `az login` | "nuk mori token nga Entra ID" | `az login` lokalisht; `identity` te Terraform |
 | 504 | modeli nuk u përgjigj për 60 s | "nuk u përgjigj brenda 60 sekondave" | provoni përsëri |
 

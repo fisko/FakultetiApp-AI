@@ -5,6 +5,10 @@ resource "azurerm_cognitive_deployment" "modeli" {
   name                 = var.modeli_deployment # emri që përdor aplikacioni (jo domosdoshmërisht emri i modelit)
   cognitive_account_id = azurerm_cognitive_account.foundry.id
 
+  # Azure nuk lejon dy operacione njekohesisht te i njejti Foundry (409 RequestConflict):
+  # prandaj modeli krijohet PASI te mbaroje Project-i.
+  depends_on = [azurerm_cognitive_account_project.projekti]
+
   model {
     format  = "OpenAI"
     name    = var.modeli_emri     # p.sh. gpt-4o-mini
@@ -12,8 +16,9 @@ resource "azurerm_cognitive_deployment" "modeli" {
   }
 
   sku {
-    name = "GlobalStandard" # trafiku rrugëzohet globalisht; kuota më e madhe, çmimi sipas përdorimit
-    # capacity = mijëra tokena në minutë (TPM). 10 = 10.000 TPM: mjafton për mësim dhe e kufizon koston.
+    # VETËM GlobalStandard: paguhet sipas tokenave, pa kosto fikse. MOS përdorni Provisioned (shumë i shtrenjtë).
+    name = "GlobalStandard"
+    # capacity = mijëra tokena në minutë (TPM). 2 = 2.000 TPM: mjafton për provë dhe e kufizon koston.
     capacity = var.modeli_kapaciteti
   }
 }

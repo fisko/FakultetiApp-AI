@@ -27,7 +27,7 @@ Tri nivele, secili brenda tjetrit:
 ```
 Foundry resource  (ai-<emri>-xxxxx)         ← endpoint, siguria, rolet
  ├── Project      (projekti-<emri>)         ← hapësira e punës: agjentë, të dhëna, vlerësime
- └── Deployment   (asistenti)               ← modeli gpt-5.4-nano me 10K TPM
+ └── Deployment   (asistenti)               ← modeli gpt-5.4-nano me 2K TPM (GlobalStandard)
 ```
 
 1. **Foundry resource** (`azurerm_cognitive_account`, `kind = "AIServices"`): shërbimi kryesor, me adresën e vet (endpoint).
@@ -97,7 +97,7 @@ Foundry, jo për Foundry-të e studentëve të tjerë.
 | Managed Identity, pa API key | çelës në `app_settings` ose Key Vault | nuk ka çfarë të rrjedhë në GitHub apo në log; nuk ka rotacion çelësash |
 | `local_auth_enabled = false` | çelësat aktivë "për çdo rast" | edhe nëse dikush e merr çelësin, nuk funksionon |
 | Rol minimal (OpenAI User) | Contributor / Owner | aplikacioni nuk mund ta fshijë apo ndryshojë Foundry |
-| Kapacitet i ulët (10K TPM) | kapacitet i lartë | edhe nëse aplikacioni abuzohet, kostoja në minutë është e kufizuar |
+| Kapacitet i ulët (2K TPM, maks. 5K) | kapacitet i lartë | edhe nëse aplikacioni abuzohet, kostoja në minutë është e kufizuar |
 | `max_completion_tokens` + kufi 500 shkronja | pa kufi | çdo pyetje ka tavan kostoje |
 | GlobalStandard | Standard rajonal / Provisioned | kuotë më e madhe, pa kosto fikse; të dhënat mund të përpunohen në rajone të tjera |
 | Web App F1 | Container Apps, Functions | falas, e njohur nga mësimi 2 |

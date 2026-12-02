@@ -43,7 +43,7 @@ Aplikacioni i dërgon modelit një listë mesazhesh. Çdo mesazh ka një **rol**
     { "role": "system", "content": "Ti je Asistenti i Fakultetit. Përgjigju shqip, shkurt." },
     { "role": "user",   "content": "Çfarë është Managed Identity?" }
   ],
-  "max_completion_tokens": 1500
+  "max_completion_tokens": 800
 }
 ```
 
@@ -94,7 +94,7 @@ Në këtë mësim përdorim vetëm pjesën bazë: Foundry + Project + një model
 | **Version** | modelet përditësohen; versioni e fikson sjelljen | `2026-03-17` |
 | **Deployment** | një kopje e emëruar e modelit, me kapacitet; aplikacioni thërret *emrin e deployment-it* | `asistenti` |
 | **Token** | copa teksti (rreth ¾ e një fjale anglisht; shqipja zakonisht ka më shumë tokena për fjalë) | 72 + 51 në shembullin sipër |
-| **TPM** | tokena në minutë, kapaciteti i deployment-it | 10 = 10 000 TPM |
+| **TPM** | tokena në minutë, kapaciteti i deployment-it | 2 = 2 000 TPM |
 | **Kuota** | sa TPM ju lejon Azure gjithsej për një model në një rajon | e ndarë mes studentëve |
 | **Endpoint** | adresa e shërbimit | `https://ai-<emri>-xxxxx.cognitiveservices.azure.com` |
 | **Prompt i sistemit** | udhëzimi fillestar i fshehur | "Përgjigju shqip, shkurt..." |

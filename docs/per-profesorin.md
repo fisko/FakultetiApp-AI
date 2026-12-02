@@ -31,7 +31,9 @@ ndajini në grupe me 1-2 minuta diferencë.
 |---|---|
 | `terraform apply` hapi-3 (`rg-ai-fisnik`, swedencentral) | 10 burime (versioni i vjetër, që krijonte grupin); re-plan *No changes* |
 | `terraform destroy` | 10 burime; Foundry u spastrua automatikisht (`list-deleted` bosh) |
-| `terraform plan` hapi-3 me grupin ekzistues `rg-fisnik` | lexon grupin (`data`), **9 to add** në swedencentral (pa apply) |
+| `terraform plan` hapi-3 me grupin ekzistues `rg-fisnik` | lexon grupin (`data`), **9 to add** në swedencentral |
+| `apply` + `destroy` real në `rg-fisnik` (2.12.) | Foundry, Project, Plan F1, 2 role u krijuan; `destroy` i fshiu, **grupi mbeti**, `list-deleted` bosh. Modeli ra në 715 (jo nga kodi). U gjet dhe u rregullua `409 RequestConflict` (Project + modeli njëkohësisht → `depends_on`) |
+| Kapaciteti | parazgjedhje 2K TPM, validim maks. 5K, vetëm `GlobalStandard` (testi e kontrollon); `max_completion_tokens = 800` |
 | `Program.cs` i ri (gabimet, tokenat, koha) | live me Managed Identity: përgjigje shqip, 72+51=123 tokena, 3408 ms |
 | `health_check_path`, `logs{}` te `webapp.tf` | apply i veçantë në Azure; re-plan *No changes*; `/health` aktiv |
 | `scripts/krahasim-cli.ps1` | të gjithë hapat u ekzekutuan; hapi i identitetit u rregullua dhe u provua veçmas |
@@ -50,9 +52,9 @@ ndajini në grupe me 1-2 minuta diferencë.
 ## Kostot dhe rreziqet
 
 - F1 falas. `gpt-5.4-nano` paguhet për token: gjithë prova e mësimit kushtoi qindarka.
-- Aplikacioni është publik pa login: kushdo me URL mund të shpenzojë tokena. Kapaciteti 10K TPM e kufizon.
+- Aplikacioni është publik pa login: kushdo me URL mund të shpenzojë tokena. Kapaciteti 2K TPM (validimi lejon maks. 5K) e kufizon.
   Kërkojuni studentëve `terraform destroy` pas dorëzimit, ose vendosni `skadon`.
-- Kuota GlobalStandard ndahet në nivel subscription. 6 studentë × 10K TPM janë brenda kufirit.
+- Kuota GlobalStandard ndahet në nivel subscription. 6 studentë × 2K TPM (maks. 5K) janë shumë brenda kufirit. Vetëm GlobalStandard; testi e kontrollon.
 - Checkov: gjetje për auth, private endpoint, CMK; të pranuara me `soft_fail`.
 
 ## Gjëra që ndryshojnë me kohën

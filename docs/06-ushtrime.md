@@ -15,8 +15,8 @@ Simbolet: 🟢 e lehtë · 🟡 mesatare · 🔴 sfiduese
 
 ## Niveli 2: Terraform
 
-5. 🟢 Ndryshoni `modeli_kapaciteti = 5`. Çfarë thotë `plan`: `~ update in-place` apo `-/+ replace`? Pse?
-6. 🟢 Provoni `modeli_kapaciteti = 500`. Ku ndalet dhe pse? (shih `validation` te `variables.tf`)
+5. 🟢 Ndryshoni `modeli_kapaciteti = 3`. Çfarë thotë `plan`: `~ update in-place` apo `-/+ replace`? Pse?
+6. 🟢 Provoni `modeli_kapaciteti = 10`. Ku ndalet dhe pse? (shih `validation` te `variables.tf`)
 7. 🟡 Shtoni variablin `projekti_pershkrimi` dhe përdoreni te `description` e Project-it. Shtoni një test që kontrollon vlerën.
 8. 🟡 Shtoni output `playground_url` me lidhjen e playground-it.
 9. 🟡 Vendosni `skadon = "<data pas 3 ditësh>"` dhe vërtetoni te Resource Group që etiketa u shtua.
@@ -54,7 +54,7 @@ Simbolet: 🟢 e lehtë · 🟡 mesatare · 🔴 sfiduese
 25. 🔴 Ekzekutojeni skriptin me `-Emri <emri>` (përdor grupin tuaj; emrat kanë `aicli-`, që të mos përplasen me Terraform),
     pastaj **përsëri**. Çfarë ndodh herën e dytë? Krahasojeni me `terraform apply` të dytë. Fshijini burimet me komandat që
     shfaq skripti në fund (**jo** `az group delete`!), përfshirë `purge`. Pse duhet purge këtu, por jo me Terraform?
-26. 🟡 Sa komanda duhen në CLI për ta ndryshuar kapacitetin nga 10 në 20? Sa rreshta në Terraform?
+26. 🟡 Sa komanda duhen në CLI për ta ndryshuar kapacitetin nga 2 në 3? Sa rreshta në Terraform?
 
 ## Niveli 7: pastrimi
 

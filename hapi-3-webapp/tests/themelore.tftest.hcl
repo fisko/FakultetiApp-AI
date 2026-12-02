@@ -51,6 +51,12 @@ run "emrat_dhe_siguria" {
     error_message = "app_settings nuk duhet të përmbajë çelësa apo fjalëkalime."
   }
 
+  # Kosto e kufizuar: vetëm GlobalStandard (pa kosto fikse) dhe kapacitet i vogël
+  assert {
+    condition     = azurerm_cognitive_deployment.modeli.sku[0].name == "GlobalStandard" && azurerm_cognitive_deployment.modeli.sku[0].capacity <= 5
+    error_message = "Modeli duhet të jetë GlobalStandard me kapacitet <= 5 (mijë TPM)."
+  }
+
   assert {
     condition     = azurerm_linux_web_app.app.site_config[0].health_check_path == "/health"
     error_message = "Web App duhet të ketë health check te /health."
@@ -61,7 +67,7 @@ run "kapaciteti_i_larte_refuzohet" {
   command = plan
 
   variables {
-    modeli_kapaciteti = 500
+    modeli_kapaciteti = 10
   }
 
   expect_failures = [var.modeli_kapaciteti]

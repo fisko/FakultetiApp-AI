@@ -72,7 +72,8 @@ app.MapPost("/pyet", async (PyetjaKerkesa kerkesa, CancellationToken anulo) =>
             new { role = "system", content = Sistemi },
             new { role = "user", content = kerkesa.Pyetja }
         },
-        max_completion_tokens = 1500, // tavani i përgjigjes (kosto). GPT-5 numëron edhe tokenat e "mendimit"
+        max_completion_tokens = 800, // tavani i përgjigjes (kosto). GPT-5 numëron edhe tokenat e "mendimit".
+        // Azure e zbret këtë vlerë nga kuota TPM para përgjigjes: me 2K TPM, 1500 do të lejonte vetëm 1 pyetje/minutë.
         reasoning_effort = "minimal"   // sa "mendon" modeli para se të përgjigjet: minimal = më shpejt, më lirë
     });
 

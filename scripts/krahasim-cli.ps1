@@ -49,7 +49,7 @@ Kontrollo "project create"
 Write-Host "5/8 Modeli $Modeli -> deployment 'asistenti'" -ForegroundColor Cyan
 az cognitiveservices account deployment create -n $ai -g $rg --deployment-name asistenti `
     --model-format OpenAI --model-name $Modeli --model-version $Versioni `
-    --sku-name GlobalStandard --sku-capacity 10 -o none
+    --sku-name GlobalStandard --sku-capacity 2 -o none
 Kontrollo "deployment create"
 
 Write-Host "6/8 App Service Plan F1 + Web App me Managed Identity" -ForegroundColor Cyan

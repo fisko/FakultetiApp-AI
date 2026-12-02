@@ -121,7 +121,7 @@ resource "azurerm_cognitive_deployment" "modeli" {
 
   sku {
     name     = "GlobalStandard"
-    capacity = var.modeli_kapaciteti # 10 = 10K TPM
+    capacity = var.modeli_kapaciteti # 2 = 2K TPM
   }
 }
 ```
@@ -131,15 +131,15 @@ resource "azurerm_cognitive_deployment" "modeli" {
 | `name` | emri që përdor aplikacioni (`MODEL_DEPLOYMENT`). **Nuk** është emri i modelit, kështu që mund ta ndërroni modelin pa ndryshuar kodin. |
 | `model.format` | ofruesi i modelit në katalog (`OpenAI`, ose p.sh. `Microsoft`, `Meta`, `DeepSeek`) |
 | `model.version` | fikson sjelljen. Pa version të fiksuar, modeli mund të ndryshojë nën ju. |
-| `sku.name` | `GlobalStandard` = trafik i shpërndarë globalisht, kuotë më e lartë, pa kosto fikse. `Standard` = vetëm në rajonin tuaj. `ProvisionedManaged` = kapacitet i rezervuar, **shumë i shtrenjtë**. |
-| `sku.capacity` | njësi prej 1000 TPM; edhe kufiri i kostos për minutë |
+| `sku.name` | `GlobalStandard` = trafik i shpërndarë globalisht, kuotë më e lartë, pa kosto fikse. `Standard` = vetëm në rajonin tuaj. `ProvisionedManaged` = kapacitet i rezervuar, **shumë i shtrenjtë**. **Në këtë mësim përdorni VETËM `GlobalStandard`.** |
+| `sku.capacity` | njësi prej 1000 TPM; edhe kufiri i kostos për minutë. Parazgjedhja 2, maksimumi 5 (subscription-i është i përbashkët) |
 
 **Validimi** në `variables.tf` e ndalon gabimin *para* se të prekë Azure:
 
 ```hcl
 validation {
-  condition     = var.modeli_kapaciteti >= 1 && var.modeli_kapaciteti <= 50
-  error_message = "Për mësim përdorni 1-50 (mijë TPM)."
+  condition     = var.modeli_kapaciteti >= 1 && var.modeli_kapaciteti <= 5
+  error_message = "Për mësim lejohen vetëm 1-5 (mijë TPM)."
 }
 ```
 
@@ -213,8 +213,8 @@ Kontrollojnë rregullat që nuk duhet t'i shkelim kurrë:
 
 | Testi | Çfarë kontrollon |
 |---|---|
-| `emrat_dhe_siguria` | grupi `rg-<emri>`; çelësat të çaktivizuar; `kind = AIServices`; vetëm HTTPS; roli minimal; asnjë `key/secret/password` te `app_settings`; health check |
-| `kapaciteti_i_larte_refuzohet` | `modeli_kapaciteti = 500` refuzohet nga validimi |
+| `emrat_dhe_siguria` | grupi `rg-<emri>`; çelësat të çaktivizuar; `kind = AIServices`; vetëm HTTPS; roli minimal; asnjë `key/secret/password` te `app_settings`; health check; modeli `GlobalStandard` me kapacitet ≤ 5 |
+| `kapaciteti_i_larte_refuzohet` | `modeli_kapaciteti = 10` refuzohet nga validimi (maks. 5) |
 | `emri_i_keq_refuzohet` | `emri = "Emri Keq"` refuzohet |
 
 ```powershell
@@ -236,7 +236,7 @@ Krahasojini krah për krah:
 | Foundry | `az cognitiveservices account create --kind AIServices --custom-domain ... --allow-project-management` | `azurerm_cognitive_account` |
 | Pa çelësa | `az resource update --set properties.disableLocalAuth=true` (nuk ka parametër të veçantë) | `local_auth_enabled = false` |
 | Project | `az cognitiveservices account project create` | `azurerm_cognitive_account_project` |
-| Modeli | `az cognitiveservices account deployment create --model-name ... --sku-capacity 10` | `azurerm_cognitive_deployment` |
+| Modeli | `az cognitiveservices account deployment create --model-name ... --sku-capacity 2` | `azurerm_cognitive_deployment` |
 | Web App | `az appservice plan create` + `az webapp create` + `az webapp update` + `az webapp config set` | `azurerm_service_plan` + `azurerm_linux_web_app` |
 | Identiteti | `az webapp identity assign` → merrni `principalId` me dorë | `identity { type = "SystemAssigned" }` |
 | Roli | `az role assignment create --assignee-object-id $pid ...` | `azurerm_role_assignment` me referencë |
@@ -267,6 +267,6 @@ Kodi i aplikacionit shpjegohet në detaj te [04-aplikacioni.md](04-aplikacioni.m
 1. Pse `custom_subdomain_name` është i detyrueshëm këtu?
 2. Çfarë ndodh nëse fshini `terraform.tfstate` dhe bëni `apply`?
 3. Pse `azurerm_role_assignment.app_openai` krijohet pas Web App, edhe pse në skedar mund ta vendosni para saj?
-4. Çfarë do t'ju duhej të shkruani në skriptin CLI për ta ndryshuar kapacitetin nga 10 në 20? Po në Terraform?
+4. Çfarë do t'ju duhej të shkruani në skriptin CLI për ta ndryshuar kapacitetin nga 2 në 3? Po në Terraform?
 
 Vazhdoni te [04-aplikacioni.md](04-aplikacioni.md).

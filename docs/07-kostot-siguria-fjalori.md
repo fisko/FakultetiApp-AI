@@ -15,8 +15,8 @@ Mbrojtjet e kostos në projekt:
 
 | Mbrojtja | Ku | Efekti |
 |---|---|---|
-| Kapaciteti 10K TPM | `modeli_kapaciteti` + `validation` | tavan për minutë |
-| `max_completion_tokens = 1500` | `Program.cs` | tavan për përgjigje |
+| Kapaciteti 2K TPM (maks. 5K), vetëm GlobalStandard | `modeli_kapaciteti` + `validation` + test | tavan për minutë |
+| `max_completion_tokens = 800` | `Program.cs` | tavan për përgjigje |
 | Pyetja ≤ 500 shkronja | `Program.cs` dhe `maxlength` në HTML | tavan për hyrje |
 | `reasoning_effort = minimal` | `Program.cs` | më pak tokena "mendimi" |
 | Etiketa `skadon` | `variables.tf` | pastrim automatik (skripti nga mësimi 3) |
@@ -73,7 +73,7 @@ mbrojtje e fortë. Mos i jepni kurrë modelit akses te të dhëna ose veprime q�
 | Faqja ngadalë herën e parë | F1 niset "nga e ftohta" | prisni 20-30 s |
 | "nuk ka leje te modeli" (401/403) | roli ende nuk është përhapur | prisni 1-2 min |
 | "Deployment-i ... nuk u gjet" (404) | `MODEL_DEPLOYMENT` i gabuar | `terraform output modeli_deployment` |
-| "Kuota u tejkalua" (429) | shumë kërkesa për minutë | prisni; ose rrisni `modeli_kapaciteti` |
+| "Kuota u tejkalua" (429) | shumë kërkesa për minutë | prisni një minutë; **mos** e rrisni kapacitetin mbi 5 |
 | "nuk u përgjigj brenda 60 sekondave" (504) | modeli i ngarkuar ose pyetje shumë e gjatë | provoni përsëri; ulni `reasoning_effort` |
 | "nuk mori token nga Entra ID" | lokalisht pa `az login`; në Azure MI joaktive | `az login`; kontrolloni Web App → Identity |
 | `unsupported_parameter` (400) | `max_tokens` ose `temperature` me GPT-5 | përdorni `max_completion_tokens`, hiqni `temperature` |

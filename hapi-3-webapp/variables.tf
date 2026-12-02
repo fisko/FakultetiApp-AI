@@ -40,13 +40,14 @@ variable "modeli_deployment" {
 }
 
 variable "modeli_kapaciteti" {
-  description = "Kapaciteti në mijëra tokena/minutë (TPM). E ulët = kosto e kufizuar."
+  description = "Kapaciteti në mijëra tokena/minutë (TPM). 2 = 2.000 TPM. E ulët = kosto e kufizuar."
   type        = number
-  default     = 10
+  default     = 2
 
+  # Subscription-i është i përbashkët: mos e rrisni mbi 5 (5.000 TPM).
   validation {
-    condition     = var.modeli_kapaciteti >= 1 && var.modeli_kapaciteti <= 50
-    error_message = "Për mësim përdorni 1-50 (mijë TPM)."
+    condition     = var.modeli_kapaciteti >= 1 && var.modeli_kapaciteti <= 5
+    error_message = "Për mësim lejohen vetëm 1-5 (mijë TPM). Subscription-i është i përbashkët."
   }
 }
 

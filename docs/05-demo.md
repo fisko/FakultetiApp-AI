@@ -60,7 +60,7 @@ az cognitiveservices usage list -l swedencentral `
 cd ..\hapi-2-modeli
 Copy-Item terraform.tfvars.example terraform.tfvars
 terraform init
-terraform apply       # 4 to add
+terraform apply       # 4 to add (modeli: GlobalStandard, 2K TPM; mos e rrisni)
 ```
 
 **Shihni në portal:** https://ai.azure.com → projekti → **Models + endpoints** → `asistenti` → **Open in playground**.
